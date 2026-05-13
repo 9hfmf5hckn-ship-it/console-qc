@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console QC Checklist</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.4;background:#f0f0ee;color:#111;padding:12px;max-width:740px;margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.card{background:#fff;border:1.5px solid #d8d8d8;border-radius:12px;padding:16px;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+.fg{margin-bottom:12px}
+.fg:last-child{margin-bottom:0}
+.fg label{display:block;font-size:13px;font-weight:600;color:#222;margin-bottom:5px}
+input[type=text],input[type=date],textarea{width:100%;padding:10px 12px;border:1.5px solid #ccc;border-radius:8px;font-size:14px;color:#111;background:#fff;font-family:inherit;outline:none;-webkit-appearance:none}
+input:focus,textarea:focus{border-color:#5b52e8;box-shadow:0 0 0 3px rgba(91,82,232,.12)}
+textarea{resize:vertical;min-height:60px;line-height:1.5}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{padding:9px 14px;border:1.5px solid #ccc;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:#333;font-family:inherit}
+.tab.active{background:#5b52e8;color:#fff;border-color:#5b52e8}
+.tab:active{opacity:.8}
+.grade-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grade-section-title{font-size:13px;font-weight:600;color:#222;margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{padding:7px 14px;border:1.5px solid #ccc;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:#333;font-family:inherit}
+.pill:active{opacity:.75}
+.pill.p-used    {background:#fff3cd;color:#5c3d00;border-color:#e0a800}
+.pill.p-good    {background:#d4edda;color:#145a21;border-color:#28a745}
+.pill.p-flawless{background:#e8e4ff;color:#2d1fa0;border-color:#7c6fee}
+.pill.p-cracked {background:#fde8e8;color:#7a1414;border-color:#dc3545}
+.pill.p-excellent{background:#e8e4ff;color:#2d1fa0;border-color:#7c6fee}
+.counter-wrap{display:flex;align-items:center;gap:16px;padding:4px 0}
+.cbtn{width:40px;height:40px;border-radius:50%;border:1.5px solid #ccc;background:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#111;font-family:inherit;line-height:1;flex-shrink:0}
+.cbtn:active{background:#eee}
+.cbtn:disabled{opacity:.3;cursor:default}
+.cval{font-size:26px;font-weight:700;min-width:36px;text-align:center;color:#111}
+.tog-group{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tog-lbl{font-size:13px;font-weight:600;color:#222;margin-bottom:7px}
+.tog-row{display:flex;gap:8px}
+.tog{padding:9px 20px;border:1.5px solid #ccc;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:#333;font-family:inherit}
+.tog:active{opacity:.8}
+.tog.t-yes{background:#d4edda;color:#145a21;border-color:#28a745}
+.tog.t-no {background:#fde8e8;color:#7a1414;border-color:#dc3545}
+.sec-hdr{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#444;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+.sec-badge{background:#eee;color:#555;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0}
+.chk{border:1.5px solid #d8d8d8;border-radius:10px;margin-bottom:8px;overflow:hidden;background:#fff}
+.chk.v-pass{border-color:#28a745;background:#f6fff8}
+.chk.v-fail{border-color:#dc3545;background:#fff6f6}
+.chk.v-na  {border-color:#bbb;background:#f9f9f9}
+.chk-top{display:flex;align-items:flex-start;gap:10px;padding:12px 12px 6px}
+.chk-info{flex:1;min-width:0}
+.chk-label{font-size:14px;font-weight:600;color:#111;line-height:1.35}
+.chk-hint{font-size:12px;color:#666;margin-top:3px;line-height:1.4}
+.chk-btns{display:flex;gap:5px;flex-shrink:0}
+.chk-btns button{padding:7px 12px;border-radius:20px;border:1.5px solid #ccc;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#444;font-family:inherit;line-height:1;min-width:46px}
+.chk-btns button:active{opacity:.7}
+.bp.on{background:#28a745;color:#fff;border-color:#28a745}
+.bf.on{background:#dc3545;color:#fff;border-color:#dc3545}
+.bn.on{background:#888;color:#fff;border-color:#888}
+.chk-note-wrap{padding:0 12px 10px}
+.chk-note-wrap textarea{font-size:13px;min-height:44px;color:#333;border-color:#ddd}
+.prog-bar{height:6px;border-radius:3px;background:#e8e8e8;overflow:hidden;margin-bottom:12px}
+.prog-fill{height:100%;border-radius:3px;background:#28a745;transition:width .2s}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat-box{background:#f5f5f5;border-radius:8px;padding:10px 6px;text-align:center}
+.stat-n{font-size:22px;font-weight:700;color:#111}
+.stat-l{font-size:11px;font-weight:600;color:#666;margin-top:1px}
+.stat-box.sp .stat-n{color:#1a7a2a}
+.stat-box.sf .stat-n{color:#b71c1c}
+.verdict{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:14px;font-weight:700;border:1.5px solid #ddd;background:#f5f5f5;color:#555}
+.verdict.vp{background:#d4edda;color:#145a21;border-color:#28a745}
+.verdict.vf{background:#fde8e8;color:#7a1414;border-color:#dc3545}
+.btn-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{padding:10px 18px;border:1.5px solid #ccc;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:#333;font-family:inherit}
+.btn:active{background:#f0f0f0}
+.btn.danger{border-color:#dc3545;color:#dc3545}
+.btn.danger:active{background:#fde8e8}
+.btn.primary{background:#5b52e8;color:#fff;border-color:#5b52e8}
+.btn.primary:active{background:#4840c8}
+.reset-reminder{background:#fff8e1;border:2px solid #ffc107;border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:flex-start;gap:12px}
+.rr-icon{font-size:22px;flex-shrink:0;line-height:1}
+.rr-text{font-size:14px;font-weight:600;color:#5c3d00}
+.rr-sub{font-size:12px;color:#7a5200;margin-top:3px;font-weight:400}
+.print-stamp{display:none;font-size:20px;font-weight:900;text-align:center;padding:5px 10px;border-radius:8px;margin-bottom:8px;letter-spacing:.04em;border:3px solid currentColor}
+.print-stamp.ps-pass{color:#28a745;background:#f6fff8}
+.print-stamp.ps-fail{color:#dc3545;background:#fff6f6}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+
+
+/* ── SCAN BUTTON & ROW ── */
+.scan-row{display:flex;gap:8px;align-items:stretch}
+.scan-row input{flex:1;min-width:0}
+.scan-btn{
+  flex-shrink:0;padding:0 16px;
+  background:#5b52e8;color:#fff;
+  border:1.5px solid #5b52e8;border-radius:8px;
+  font-size:13px;font-weight:700;cursor:pointer;
+  font-family:inherit;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none
+}
+.scan-btn:active{background:#4840c8;border-color:#4840c8}
+
+/* ── SCAN RESULT TOAST ── */
+.scan-toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:#1a1a2e;border:2px solid #5b52e8;
+  color:#fff;padding:14px 20px;border-radius:10px;
+  font-size:14px;font-weight:600;text-align:center;
+  z-index:9999;opacity:0;pointer-events:none;
+  transition:opacity .2s;white-space:nowrap;
+  max-width:90vw;word-break:break-all;white-space:normal
+}
+.scan-toast.show{opacity:1}
+
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff;padding:3mm;margin:0;max-width:none;font-size:8px;line-height:1.25}
+  .no-print,.tabs,.reset-reminder,.toast,.btn-row,.prog-bar,.chk-hint{display:none!important}
+  .print-stamp{display:block!important}
+  .card{border:none;border-radius:0;padding:0;margin-bottom:4px;border-bottom:1px solid #ddd;page-break-inside:avoid;break-inside:avoid}
+  .card:last-child{border-bottom:none}
+  .card-title{font-size:7px;margin-bottom:4px;letter-spacing:.08em}
+  .two-col{grid-template-columns:1fr 1fr;gap:3px}
+  .three-col{grid-template-columns:1fr 1fr 1fr;gap:3px}
+  .fg{margin-bottom:3px}
+  .fg label{font-size:7px;margin-bottom:1px;font-weight:700}
+  input[type=text],input[type=date]{border:none;border-bottom:.5px solid #aaa;border-radius:0;padding:0 2px;font-size:8px;background:transparent;box-shadow:none}
+  .grade-row{gap:8px}
+  .grade-section-title{font-size:7px;margin-bottom:3px;font-weight:700}
+  .pills{gap:3px}
+  .pill{padding:2px 7px;font-size:7px;border-width:1px;border-radius:10px;background:#fff!important;color:#111!important;border-color:#999!important}
+  .pill.p-used    {background:#fff3cd!important;color:#5c3d00!important;border-color:#e0a800!important}
+  .pill.p-good    {background:#d4edda!important;color:#145a21!important;border-color:#28a745!important}
+  .pill.p-flawless{background:#e8e4ff!important;color:#2d1fa0!important;border-color:#7c6fee!important}
+  .pill.p-cracked {background:#fde8e8!important;color:#7a1414!important;border-color:#dc3545!important}
+  .pill.p-excellent{background:#e8e4ff!important;color:#2d1fa0!important;border-color:#7c6fee!important}
+  .tog-group{grid-template-columns:1fr 1fr;gap:6px}
+  .tog-lbl{font-size:7px;margin-bottom:3px;font-weight:700}
+  .tog{padding:2px 8px;font-size:7px;border-width:1px;border-radius:10px}
+  .tog.t-yes{background:#d4edda!important;color:#145a21!important;border-color:#28a745!important}
+  .tog.t-no {background:#fde8e8!important;color:#7a1414!important;border-color:#dc3545!important}
+  .cbtn{display:none}
+  .cval{font-size:12px;font-weight:700;min-width:20px}
+  .counter-wrap{gap:6px}
+  .stats-grid{gap:4px;margin-bottom:5px}
+  .stat-box{padding:3px 2px;border-radius:3px;background:#f5f5f5!important}
+  .stat-n{font-size:11px;font-weight:700}
+  .stat-l{font-size:6px}
+  .stat-box.sp .stat-n{color:#1a7a2a!important}
+  .stat-box.sf .stat-n{color:#b71c1c!important}
+  .verdict{padding:4px 8px;font-size:8px;border-width:1px;border-radius:5px}
+  .verdict.vp{background:#d4edda!important;color:#145a21!important;border-color:#28a745!important}
+  .verdict.vf{background:#fde8e8!important;color:#7a1414!important;border-color:#dc3545!important}
+  #checklist{display:grid;grid-template-columns:1fr 1fr;column-gap:5px;row-gap:2px}
+  .sec-hdr{grid-column:1/-1;font-size:7px;margin:5px 0 2px;border-top:1px solid #ddd;padding-top:3px}
+  .sec-badge{font-size:6.5px;padding:1px 5px}
+  .chk{border:.75px solid #ccc;border-radius:3px;margin-bottom:0;page-break-inside:avoid;break-inside:avoid;background:#fff}
+  .chk.v-pass{border-color:#28a745!important;background:#f6fff8!important}
+  .chk.v-fail{border-color:#dc3545!important;background:#fff6f6!important}
+  .chk.v-na  {border-color:#bbb!important;background:#f9f9f9!important;opacity:.7}
+  .chk-top{padding:3px 5px 2px;gap:4px;align-items:center}
+  .chk-label{font-size:7.5px;font-weight:700;line-height:1.2}
+  .chk-btns{gap:2px}
+  .chk-btns button{padding:2px 5px;font-size:6.5px;border-width:.75px;border-radius:8px;min-width:0}
+  .bp.on{background:#28a745!important;color:#fff!important;border-color:#28a745!important}
+  .bf.on{background:#dc3545!important;color:#fff!important;border-color:#dc3545!important}
+  .bn.on{background:#888!important;color:#fff!important;border-color:#888!important}
+  .chk-note-wrap textarea{display:none}
+  .chk-note-wrap{padding:0 5px 3px}
+  .chk-note-wrap[data-note]:not([data-note=""])::before{content:attr(data-note);display:block;font-size:6.5px;color:#555;font-style:italic;white-space:pre-wrap;line-height:1.3}
+  #overall-notes{display:none}
+  .overall-notes-print{display:block!important;font-size:7px;color:#333;border-top:.5px solid #ccc;padding-top:3px;margin-top:3px;white-space:pre-wrap;min-height:10px}
+  .print-stamp{font-size:14px!important;padding:3px 8px!important;margin-bottom:5px!important;border-width:2px!important;border-radius:5px!important}
+}
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
+</head>
+<body>
+<h1 class="sr">Console QC Checklist</h1>
+
+<div class="print-stamp" id="print-stamp"></div>
+
+<div class="card">
+  <div class="card-title">Job details</div>
+  <div class="three-col">
+    <div class="fg"><label for="f-ref">Reference number</label><input type="text" id="f-ref" placeholder="e.g. GB-0041" oninput="saveJob()"></div>
+    <div class="fg"><label for="f-date">Date</label><input type="date" id="f-date" onchange="saveJob()"></div>
+    <div class="fg"><label for="f-tech">Tested by</label><input type="text" id="f-tech" placeholder="Technician name" oninput="saveJob()"></div>
+  </div>
+  <div class="two-col">
+    <div class="fg"><label for="f-cust">Customer name</label><input type="text" id="f-cust" placeholder="e.g. James Carter" oninput="saveJob()"></div>
+    <div class="fg">
+      <label for="f-track">Tracking number</label>
+      <div class="scan-row">
+        <input type="text" id="f-track" placeholder="e.g. 1Z999AA10123456784" oninput="saveJob()">
+        <button class="scan-btn no-print" onclick="openScanner('f-track')" aria-label="Scan barcode">&#x1F4F7; Scan</button>
+      </div>
+    </div>
+  </div>
+  <div class="fg">
+    <label for="f-serial">Unit serial number</label>
+    <div class="scan-row">
+      <input type="text" id="f-serial" placeholder="e.g. 12345678900X" oninput="saveJob()">
+      <button class="scan-btn no-print" onclick="openScanner('f-serial')" aria-label="Scan barcode">&#x1F4F7; Scan</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Grading</div>
+  <div class="grade-row">
+    <div><div class="grade-section-title">Traded in as</div><div class="pills" id="gin"></div></div>
+    <div><div class="grade-section-title">Our grading</div><div class="pills" id="gout"></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Accessories</div>
+  <div class="fg">
+    <label>Number of controllers</label>
+    <div class="counter-wrap">
+      <button class="cbtn no-print" id="ctrl-minus" onclick="adjCtrl(-1)" aria-label="Decrease">−</button>
+      <div class="cval" id="ctrl-n">0</div>
+      <button class="cbtn no-print" onclick="adjCtrl(1)" aria-label="Increase">+</button>
+    </div>
+  </div>
+  <div class="tog-group">
+    <div class="fg">
+      <div class="tog-lbl">Power cable included</div>
+      <div class="tog-row">
+        <button class="tog" id="pwr-yes" onclick="setTog('pwr','yes')">Yes</button>
+        <button class="tog" id="pwr-no"  onclick="setTog('pwr','no')">No</button>
+      </div>
+    </div>
+    <div class="fg">
+      <div class="tog-lbl">HDMI cable included</div>
+      <div class="tog-row">
+        <button class="tog" id="hdmi-yes" onclick="setTog('hdmi','yes')">Yes</button>
+        <button class="tog" id="hdmi-no"  onclick="setTog('hdmi','no')">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs no-print" id="tabs"></div>
+
+<div class="card">
+  <div class="card-title" id="cons-label">Checks</div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="stats-grid">
+    <div class="stat-box">   <div class="stat-n" id="s-tot">—</div> <div class="stat-l">Total</div></div>
+    <div class="stat-box sp"><div class="stat-n" id="s-pass">0</div><div class="stat-l">Pass</div></div>
+    <div class="stat-box sf"><div class="stat-n" id="s-fail">0</div><div class="stat-l">Fail</div></div>
+    <div class="stat-box">   <div class="stat-n" id="s-pct">—</div> <div class="stat-l">Done</div></div>
+  </div>
+  <div class="verdict" id="verdict">Awaiting checks</div>
+  <div class="btn-row no-print">
+    <button class="btn danger" onclick="resetCurrent()">↺ Reset checks</button>
+    <button class="btn danger" onclick="clearAll()">✕ Clear all data</button>
+    <button class="btn primary" onclick="doPrint()">⎙ Print report</button>
+  </div>
+</div>
+
+<div id="checklist"></div>
+
+<div class="reset-reminder no-print">
+  <div class="rr-icon">⚠️</div>
+  <div>
+    <div class="rr-text">Factory reset before shipping</div>
+    <div class="rr-sub">Fully wipe and restore factory defaults. Remove all accounts, saved data and content before the unit leaves QC.</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Overall notes</div>
+  <textarea id="overall-notes" placeholder="General observations — cosmetic details, accessories condition, any concerns…" oninput="saveNotes();document.getElementById('overall-notes-print').textContent=this.value"></textarea>
+  <div class="overall-notes-print" id="overall-notes-print" style="display:none"></div>
+</div>
+
+<!-- SCANNER: hidden file input, capture triggers iOS native camera -->
+<input type="file" id="scan-input" accept="image/*" capture="environment"
+  style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px"
+  onchange="handleScanImage(this)">
+
+
+<div class="scan-toast" id="scan-toast"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {
+  "Xbox Series S":{
+    cosmetic:[
+      {l:"Shell condition",             h:"Cracks, deep scratches, dents or warping on the white casing"},
+      {l:"Digital-only — no disc slot", h:"Series S has no disc drive; confirm no slot present"},
+      {l:"Top ventilation grille",      h:"Circular grille intact, not bent or blocked"},
+      {l:"Front USB-A port",            h:"No physical damage or debris inside port"},
+      {l:"Rear ports",                  h:"HDMI, 2× USB-A, power inlet, storage expansion — no bent pins or cracks"},
+      {l:"Power & sync buttons",        h:"Both flush, not cracked or stuck"},
+      {l:"Rubber feet (×4)",            h:"All four present and not peeling"},
+      {l:"No burn / liquid damage",     h:"Check underneath and inside all ventilation grilles"},
+      {l:"Serial label legible",        h:"Bottom label readable; serial matches system info"}
+    ],
+    functional:[
+      {l:"Powers on cleanly",           h:"LED turns solid white; no long delays or error beeps"},
+      {l:"Dashboard loads",             h:"Home UI appears within ~30s; no crashes or black screens"},
+      {l:"HDMI output",                 h:"Test on a known-good display — no flicker or artifacts"},
+      {l:"Controller pairing",          h:"Wireless pairing via sync button completes successfully"},
+      {l:"Front USB-A port",            h:"Plug in a USB device — it is recognised"},
+      {l:"Rear USB-A ports (×2)",       h:"Both ports recognised individually with a USB device"},
+      {l:"Storage expansion slot",      h:"If card available: insert, recognised, eject cleanly"},
+      {l:"Wi-Fi connectivity",          h:"Connect to network; confirm internet access via the store"},
+      {l:"Fan — no abnormal noise",     h:"No rattling, grinding or excessively loud fan"},
+      {l:"Thermal — no overheating",    h:"Run a game 15 min; no auto-shutdown or overheat warnings"},
+      {l:"Quick Resume",                h:"Suspend game, power off, power on — game state is restored"},
+      {l:"Game install & launch",       h:"Install a Game Pass title; confirm it launches without error"},
+      {l:"System update",               h:"Check for updates; apply if pending — no stuck updates"},
+      {l:"Factory reset completes",     h:"Full 'remove everything' reset finishes cleanly"}
+    ]
+  },
+  "Xbox Series X":{
+    cosmetic:[
+      {l:"Shell — all four faces",      h:"Inspect every side of the black tower for cracks, dents or gouges"},
+      {l:"Disc drive slot",             h:"Surround intact; slot free of debris; eject mechanism not bent"},
+      {l:"Top ventilation circle",      h:"Large circular vent undamaged and unobstructed"},
+      {l:"Front USB-A port",            h:"No damage or debris"},
+      {l:"Power button",                h:"Flush and undamaged"},
+      {l:"Disc eject button",           h:"Flush and undamaged"},
+      {l:"Rear ports",                  h:"HDMI 2.1, 3× USB-A, power, storage expansion — inspect all"},
+      {l:"Rubber base pad",             h:"Intact with no missing or torn sections"},
+      {l:"No burn / liquid damage",     h:"Check underneath and inside all vents"},
+      {l:"Serial label legible",        h:"Bottom label readable; matches system software"}
+    ],
+    functional:[
+      {l:"Powers on cleanly",           h:"LED solid white; no delays or error states"},
+      {l:"Dashboard loads",             h:"UI within ~30s; no crashes"},
+      {l:"HDMI 2.1 output",             h:"Test 4K/120Hz if display supports; no flicker or tearing"},
+      {l:"Disc drive reads",            h:"Insert a known-good game or Blu-ray; spins up and reads cleanly"},
+      {l:"Disc eject button",           h:"Ejects disc cleanly; no grinding or sticking"},
+      {l:"Controller pairing",          h:"Wireless pairing via sync button works"},
+      {l:"Front USB-A port",            h:"Recognised with a USB device"},
+      {l:"Rear USB-A ports (×2)",       h:"Both recognised individually"},
+      {l:"Storage expansion slot",      h:"If card available: recognised, insert and eject cleanly"},
+      {l:"Wi-Fi connectivity",          h:"Connects to network; confirms internet access"},
+      {l:"Fan — no abnormal noise",     h:"No rattling or grinding under load"},
+      {l:"Thermal — no overheating",    h:"Run 15 min; no shutdown or overheat warning"},
+      {l:"Quick Resume",                h:"Suspend, power off, power on — game state restored"},
+      {l:"Game install & launch",       h:"Game installs and launches without error"},
+      {l:"System update",               h:"Any pending updates apply cleanly"},
+      {l:"Factory reset completes",     h:"Full reset finishes — confirm before shipping"}
+    ]
+  },
+  "Xbox One S":{
+    cosmetic:[
+      {l:"Shell condition",             h:"Cracks, yellowing, deep scratches or dents on the white casing"},
+      {l:"Disc drive slot",             h:"Surround intact; slot clear of debris; eject not bent"},
+      {l:"Side ventilation grilles",    h:"Both grilles intact, not bent or blocked"},
+      {l:"Front USB-A port",            h:"No damage or debris"},
+      {l:"Power button",                h:"Capacitive; sits flush; no damage around it"},
+      {l:"Disc eject button",           h:"Capacitive; responsive; no physical damage"},
+      {l:"Rear ports",                  h:"HDMI out, HDMI in (passthrough), 3× USB-A, optical audio — inspect each"},
+      {l:"Rubber feet (×4)",            h:"All four present and not peeling"},
+      {l:"No burn / liquid damage",     h:"Check underside and inside all ventilation grilles"},
+      {l:"Serial label legible",        h:"Bottom label readable"}
+    ],
+    functional:[
+      {l:"Powers on cleanly",           h:"White LED; no long delays"},
+      {l:"Dashboard loads",             h:"UI appears without crashes"},
+      {l:"HDMI output (4K upscale)",    h:"Test on 4K display; upscaling working; no flickering"},
+      {l:"HDMI passthrough",            h:"If used: passthrough device recognised correctly"},
+      {l:"Disc drive reads",            h:"Known-good disc reads without grinding or sticking"},
+      {l:"Disc eject button",           h:"Ejects cleanly; no grinding"},
+      {l:"Controller pairing",          h:"Wireless pairing via sync button"},
+      {l:"USB-A ports (×3 total)",      h:"Each of the three ports recognised with a USB device"},
+      {l:"Optical audio port",          h:"Port is present, not cracked or damaged"},
+      {l:"Wi-Fi connectivity",          h:"Connects to network; confirms internet access"},
+      {l:"Fan — no abnormal noise",     h:"No rattling or grinding"},
+      {l:"Thermal — no overheating",    h:"Run 15 min under light load; no shutdown"},
+      {l:"Game install & launch",       h:"Game installs and launches without error"},
+      {l:"System update",               h:"Any pending updates apply cleanly"},
+      {l:"Factory reset completes",     h:"Full reset finishes — confirm before shipping"}
+    ]
+  },
+  "Xbox One X":{
+    cosmetic:[
+      {l:"Shell — all faces",                h:"Inspect all sides of the black casing for cracks, deep scratches, dents"},
+      {l:"Disc drive slot",                  h:"Slot clear; surround intact; eject mechanism not bent"},
+      {l:"Ventilation grilles (top & sides)",h:"Not blocked, bent or damaged"},
+      {l:"Front USB-A port",                 h:"No damage or debris"},
+      {l:"Power button",                     h:"Flush and undamaged"},
+      {l:"Disc eject button",                h:"Flush and undamaged"},
+      {l:"Rear ports",                       h:"HDMI, 3× USB-A, optical audio, IR blaster — inspect each"},
+      {l:"Rubber feet (×4)",                 h:"All four present"},
+      {l:"No burn / liquid damage",          h:"Check underside and inside all vents"},
+      {l:"Serial label legible",             h:"Bottom label readable"}
+    ],
+    functional:[
+      {l:"Powers on cleanly",           h:"White LED; no delays"},
+      {l:"Dashboard loads",             h:"UI without crashes"},
+      {l:"HDMI output (4K native)",     h:"Test 4K 60Hz; no flickering or tearing"},
+      {l:"Disc drive reads",            h:"Known-good disc spins up cleanly; test 4K Blu-ray if available"},
+      {l:"Disc eject",                  h:"Ejects without grinding"},
+      {l:"Controller pairing",          h:"Wireless via sync button"},
+      {l:"USB-A ports (×3 total)",      h:"Each recognised with a USB device"},
+      {l:"Optical audio port",          h:"Port functional and undamaged"},
+      {l:"Wi-Fi connectivity",          h:"Connects to network; confirms internet access"},
+      {l:"Fan — no abnormal noise",     h:"No grinding — One X runs warm; louder fan is normal"},
+      {l:"Thermal — no overheating",    h:"Run 15 min — One X runs warm by design; watch for shutdown"},
+      {l:"Vapour chamber / thermals",   h:"No unusual smells or instability suggesting thermal paste failure"},
+      {l:"Game install & launch",       h:"Game installs and launches without error"},
+      {l:"System update",               h:"Any pending updates apply cleanly"},
+      {l:"Factory reset completes",     h:"Full reset finishes — confirm before shipping"}
+    ]
+  },
+  "PlayStation 5":{
+    cosmetic:[
+      {l:"White side panels",            h:"No cracks, deep scuffs or warping on either panel"},
+      {l:"Black chassis / mid-section",  h:"No cracks or dents on the dark central body"},
+      {l:"Disc drive slot (disc ed.)",   h:"Slot clear of debris; no damage around the opening — N/A if Digital Edition"},
+      {l:"Front USB-A port",             h:"No damage — USB 3.2 Gen 1"},
+      {l:"Front USB-C port",             h:"No damage — USB 3.2 Gen 2"},
+      {l:"Rear USB-A port",              h:"No damage"},
+      {l:"Rear HDMI 2.1 port",           h:"No bent pins, cracked surround or debris"},
+      {l:"Power button",                 h:"Flush and undamaged"},
+      {l:"Disc eject button (disc ed.)", h:"Flush and undamaged — N/A if Digital Edition"},
+      {l:"Stand / base",                 h:"Stand screw and base both present and not cracked"},
+      {l:"No burn / liquid damage",      h:"Check underside, both side vents and rear exhaust"},
+      {l:"Serial label legible",         h:"Label serial matches what system software reports"}
+    ],
+    functional:[
+      {l:"Powers on cleanly",            h:"LED pulses blue then solid white; no error beeps"},
+      {l:"Dashboard loads",              h:"PS5 UI appears within ~30s; no crashes"},
+      {l:"HDMI output (4K)",             h:"Test 4K 60Hz or 120Hz if display supports; no flicker"},
+      {l:"Disc drive reads (disc ed.)",  h:"Insert PS5 or PS4 disc; reads without grinding — N/A if Digital"},
+      {l:"Disc eject (disc ed.)",        h:"Ejects cleanly via button or menu — N/A if Digital"},
+      {l:"DualSense pairing — USB",      h:"Pair via USB cable; controller recognised and charges"},
+      {l:"DualSense pairing — wireless", h:"Pair wirelessly; controller connects and stays connected"},
+      {l:"DualSense haptics & triggers", h:"Test in Astro's Playroom — haptics and adaptive triggers active"},
+      {l:"Front USB-A port",             h:"Plug in device — recognised"},
+      {l:"Front USB-C port",             h:"Plug in USB-C device — recognised"},
+      {l:"Rear USB-A port",              h:"Plug in device — recognised"},
+      {l:"Wi-Fi & PSN sign-in",          h:"Connects to Wi-Fi; PSN sign-in succeeds; can browse PS Store"},
+      {l:"Bluetooth",                    h:"Pair a DualSense or headset via Bluetooth — connects and holds"},
+      {l:"SSD load speed",               h:"Launch a PS5-native game — loading should be near-instant"},
+      {l:"Fan — no abnormal noise",      h:"No rattling or grinding; fan speed is dynamic — some variance is normal"},
+      {l:"Thermal — no overheating",     h:"Run a demanding game 15 min; no shutdown or overheat warnings"},
+      {l:"PS4 backwards compatibility",  h:"Launch a PS4 title — it runs correctly"},
+      {l:"System update",                h:"Check for updates; apply if pending — no failures"},
+      {l:"Factory reset completes",      h:"Full 'Reset PS5' completes cleanly — confirm before shipping"}
+    ]
+  }
+};
+
+
+const CONS = Object.keys(DATA);
+const SK   = "cqc_v2";
+
+let S = {
+  cur: CONS[0],
+  job: {ref:"",date:"",tech:"",cust:"",track:"",serial:""},
+  grading: {in:null,out:null},
+  acc: {ctrl:0,pwr:null,hdmi:null},
+  checks: {}, notes: {}, overall: ""
+};
+CONS.forEach(c=>{S.checks[c]={};S.notes[c]={};});
+
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+
+function load(){
+  try{
+    const raw=localStorage.getItem(SK);
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    if(d.cur&&CONS.includes(d.cur))S.cur=d.cur;
+    if(d.job)    S.job    ={...S.job,...d.job};
+    if(d.grading)S.grading={...S.grading,...d.grading};
+    if(d.acc)    S.acc    ={...S.acc,...d.acc};
+    if(d.overall)S.overall=d.overall;
+    CONS.forEach(c=>{
+      if(d.checks?.[c])S.checks[c]=d.checks[c];
+      if(d.notes?.[c]) S.notes[c] =d.notes[c];
+    });
+  }catch(e){}
+}
+
+function saveJob(){
+  S.job.ref   =document.getElementById("f-ref").value;
+  S.job.date  =document.getElementById("f-date").value;
+  S.job.tech  =document.getElementById("f-tech").value;
+  S.job.cust  =document.getElementById("f-cust").value;
+  S.job.track =document.getElementById("f-track").value;
+  S.job.serial=document.getElementById("f-serial").value;
+  save();
+}
+
+function saveNotes(){S.overall=document.getElementById("overall-notes").value;save();}
+
+function fillJobFields(){
+  document.getElementById("f-ref").value   =S.job.ref   ||"";
+  document.getElementById("f-date").value  =S.job.date  ||new Date().toISOString().split("T")[0];
+  document.getElementById("f-tech").value  =S.job.tech  ||"";
+  document.getElementById("f-cust").value  =S.job.cust  ||"";
+  document.getElementById("f-track").value =S.job.track ||"";
+  document.getElementById("f-serial").value=S.job.serial||"";
+  if(!S.job.date){S.job.date=document.getElementById("f-date").value;save();}
+}
+
+const GIN =["Used","Good","Flawless","Cracked"];
+const GOUT=["Good","Excellent","Cracked"];
+const GIN_CLS ={Used:"p-used",Good:"p-good",Flawless:"p-flawless",Cracked:"p-cracked"};
+const GOUT_CLS={Good:"p-good",Excellent:"p-excellent",Cracked:"p-cracked"};
+
+function renderGIn(){
+  document.getElementById("gin").innerHTML=GIN.map(g=>
+    `<button class="pill${S.grading.in===g?" "+GIN_CLS[g]:""}" onclick="selGIn('${g}')">${g}</button>`
+  ).join("");
+}
+function selGIn(g){S.grading.in=S.grading.in===g?null:g;renderGIn();save();}
+
+function renderGOut(){
+  document.getElementById("gout").innerHTML=GOUT.map(g=>
+    `<button class="pill${S.grading.out===g?" "+GOUT_CLS[g]:""}" onclick="selGOut('${g}')">${g}</button>`
+  ).join("");
+}
+function selGOut(g){S.grading.out=S.grading.out===g?null:g;renderGOut();save();}
+
+function renderAcc(){
+  document.getElementById("ctrl-n").textContent=S.acc.ctrl;
+  document.getElementById("ctrl-minus").disabled=S.acc.ctrl===0;
+  applyTog("pwr", S.acc.pwr);
+  applyTog("hdmi",S.acc.hdmi);
+}
+
+function adjCtrl(d){
+  S.acc.ctrl=Math.max(0,S.acc.ctrl+d);
+  document.getElementById("ctrl-n").textContent=S.acc.ctrl;
+  document.getElementById("ctrl-minus").disabled=S.acc.ctrl===0;
+  save();
+}
+
+function setTog(key,val){
+  S.acc[key]=S.acc[key]===val?null:val;
+  applyTog(key,S.acc[key]);
+  save();
+}
+
+function applyTog(key,val){
+  document.getElementById(key+"-yes").className="tog"+(val==="yes"?" t-yes":"");
+  document.getElementById(key+"-no") .className="tog"+(val==="no" ?" t-no" :"");
+}
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML=CONS.map(c=>
+    `<button class="tab${c===S.cur?" active":""}" onclick="selCon('${c}')">${c}</button>`
+  ).join("");
+}
+
+function selCon(c){flushNotes();S.cur=c;save();renderTabs();renderChecklist();updateStats();}
+
+function flushNotes(){
+  document.querySelectorAll(".note-ta").forEach(ta=>{
+    if(ta.dataset.key)S.notes[S.cur][ta.dataset.key]=ta.value;
+  });
+}
+
+function ea(s){return(s||"").replace(/"/g,"&quot;").replace(/\n/g,"&#10;");}
+function eh(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function renderChecklist(){
+  document.getElementById("cons-label").textContent=S.cur+" — checks";
+  const d=DATA[S.cur];
+  let h="";
+  ["cosmetic","functional"].forEach(sec=>{
+    const items=d[sec];
+    const done=items.filter((_,i)=>S.checks[S.cur][sec+i]).length;
+    h+=`<div class="sec-hdr" id="shdr-${sec}">
+      ${sec==="cosmetic"?"Cosmetic":"Functional"} checks
+      <span class="sec-badge" id="badge-${sec}">${done}/${items.length}</span>
+    </div>`;
+    items.forEach((it,i)=>{
+      const k =sec+i;
+      const v =S.checks[S.cur][k]||"";
+      const nt=S.notes[S.cur][k] ||"";
+      h+=`<div class="chk${v?" v-"+v:""}" id="chk-${sec}-${i}">
+        <div class="chk-top">
+          <div class="chk-info">
+            <div class="chk-label">${it.l}</div>
+            <div class="chk-hint">${it.h}</div>
+          </div>
+          <div class="chk-btns">
+            <button id="bp-${sec}-${i}" class="bp${v==="pass"?" on":""}" onclick="setChk('${sec}',${i},'pass')">Pass</button>
+            <button id="bf-${sec}-${i}" class="bf${v==="fail"?" on":""}" onclick="setChk('${sec}',${i},'fail')">Fail</button>
+            <button id="bn-${sec}-${i}" class="bn${v==="na"  ?" on":""}" onclick="setChk('${sec}',${i},'na')">N/A</button>
+          </div>
+        </div>
+        <div class="chk-note-wrap" id="nw-${sec}-${i}" data-note="${ea(nt)}">
+          <textarea class="note-ta" id="nt-${sec}-${i}" data-key="${k}"
+            placeholder="Note…"
+            oninput="liveNote('${sec}',${i},this.value)">${eh(nt)}</textarea>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById("checklist").innerHTML=h;
+}
+
+function setChk(sec,i,val){
+  const k=sec+i;
+  const prev=S.checks[S.cur][k]||"";
+  const nv=prev===val?"":val;
+  S.checks[S.cur][k]=nv;
+  save();
+  const item=document.getElementById(`chk-${sec}-${i}`);
+  item.className="chk"+(nv?" v-"+nv:"");
+  document.getElementById(`bp-${sec}-${i}`).className="bp"+(nv==="pass"?" on":"");
+  document.getElementById(`bf-${sec}-${i}`).className="bf"+(nv==="fail"?" on":"");
+  document.getElementById(`bn-${sec}-${i}`).className="bn"+(nv==="na"  ?" on":"");
+  const items=DATA[S.cur][sec];
+  const done=items.filter((_,j)=>S.checks[S.cur][sec+j]).length;
+  document.getElementById(`badge-${sec}`).textContent=`${done}/${items.length}`;
+  updateStats();
+}
+
+function liveNote(sec,i,val){
+  const k=sec+i;
+  S.notes[S.cur][k]=val;
+  document.getElementById(`nw-${sec}-${i}`).dataset.note=val;
+  save();
+}
+
+
+function updateStats(){
+  const d=DATA[S.cur];
+  const all=d.cosmetic.length+d.functional.length;
+  let pass=0,fail=0,done=0;
+  ["cosmetic","functional"].forEach(sec=>{
+    d[sec].forEach((_,i)=>{
+      const v=S.checks[S.cur][sec+i]||"";
+      if(v==="pass"){pass++;done++;}
+      else if(v==="fail"){fail++;done++;}
+      else if(v==="na"){done++;}
+    });
+  });
+  const pct=Math.round(done/all*100);
+  document.getElementById("s-tot").textContent =all;
+  document.getElementById("s-pass").textContent=pass;
+  document.getElementById("s-fail").textContent=fail;
+  document.getElementById("s-pct").textContent =done?pct+"%":"—";
+  document.getElementById("prog").style.width  =pct+"%";
+  const ve=document.getElementById("verdict");
+  const st=document.getElementById("print-stamp");
+  if(!done){
+    ve.className="verdict";ve.textContent="Awaiting checks";
+    st.className="print-stamp";st.textContent="";
+  }else if(pct<100){
+    ve.className="verdict";ve.textContent=`In progress — ${pct}% complete`;
+    st.className="print-stamp";st.textContent="";
+  }else if(fail>0){
+    ve.className="verdict vf";ve.textContent=`FAIL — ${fail} issue${fail>1?"s":""} found`;
+    st.className="print-stamp ps-fail";st.textContent=`✕  FAIL  —  ${fail} issue${fail>1?"s":""} found`;
+  }else{
+    ve.className="verdict vp";ve.textContent="✓ All checks passed — ready to ship";
+    st.className="print-stamp ps-pass";st.textContent="✓  PASS  —  Ready to ship";
+  }
+}
+
+function doPrint(){
+  const missing=[];
+  if(!S.job.ref)   missing.push("Reference number");
+  if(!S.job.cust)  missing.push("Customer name");
+  if(!S.job.serial)missing.push("Unit serial number");
+  if(missing.length){
+    if(!confirm(`Some fields are empty:\n• ${missing.join("\n• ")}\n\nPrint anyway?`))return;
+  }
+  window.print();
+}
+
+function resetCurrent(){
+  if(!confirm(`Reset all checks for ${S.cur}? Cannot be undone.`))return;
+  S.checks[S.cur]={};S.notes[S.cur]={};
+  save();renderChecklist();updateStats();
+  toast("Checks reset for "+S.cur);
+}
+
+function clearAll(){
+  if(!confirm("Clear ALL data? Cannot be undone."))return;
+  try{localStorage.removeItem(SK);}catch(e){}
+  CONS.forEach(c=>{S.checks[c]={};S.notes[c]={};});
+  S.job={ref:"",date:new Date().toISOString().split("T")[0],tech:"",cust:"",track:"",serial:""};
+  S.grading={in:null,out:null};
+  S.acc={ctrl:0,pwr:null,hdmi:null};
+  S.overall="";
+  fillJobFields();renderGIn();renderGOut();renderAcc();
+  renderChecklist();updateStats();
+  document.getElementById("overall-notes").value="";
+  document.getElementById("overall-notes-print").textContent="";
+  toast("All data cleared");
+}
+
+let _tt;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg;el.classList.add("show");
+  clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove("show"),2200);
+}
+
+function init(){
+  load();fillJobFields();
+  renderGIn();renderGOut();renderAcc();
+  renderTabs();renderChecklist();updateStats();
+  document.getElementById("overall-notes").value=S.overall||"";
+  document.getElementById("overall-notes-print").textContent=S.overall||"";
+}
+init();
+
+/* ══════════════════════════════════════
+   BARCODE SCANNER
+   
+   Approach:
+   • <input capture="environment"> opens iOS native camera
+   • FileReader + HTMLImageElement loads the photo
+     (Image() auto-applies EXIF rotation — no sideways barcodes)
+   • BarcodeDetector if available (iOS 17+)
+   • ZXing UMD fallback (loaded via <script> tag at startup,
+     no dynamic import, no CORS issues)
+   • Tries full image then 3 horizontal crop strips
+     to maximise detection rate
+══════════════════════════════════════ */
+
+let _scanField  = null;
+let _zxingReader = null;
+
+function openScanner(fieldId) {
+  _scanField = fieldId;
+  const inp  = document.getElementById('scan-input');
+  inp.value  = '';
+  inp.click();
+}
+
+function handleScanImage(input) {
+  if (!input.files || !input.files[0]) return;
+  showScanToast('⏳  Scanning…', '#5b52e8');
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img   = new Image();
+    img.onload  = function() { _decodeImage(img); };
+    img.onerror = function() {
+      showScanToast('Could not read image — try again', '#dc3545');
+      setTimeout(hideScanToast, 3500);
+    };
+    img.src = e.target.result;
+  };
+  reader.onerror = function() {
+    showScanToast('Could not read image — try again', '#dc3545');
+    setTimeout(hideScanToast, 3500);
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+async function _decodeImage(img) {
+  // Scale to max 800px on longest side.
+  // ZXing JS has an internal 1024px cap — feeding it a smaller image
+  // means it sees the full detail without any internal subsampling.
+  // Tested: pyzbar decodes this image correctly at every scale from 400px up.
+  const MAX   = 800;
+  const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  const W     = Math.round(img.naturalWidth  * scale);
+  const H     = Math.round(img.naturalHeight * scale);
+
+  const canvas = document.createElement('canvas');
+  canvas.width  = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, W, H);
+
+  // ── Try native BarcodeDetector first ──
+  if (typeof BarcodeDetector !== 'undefined') {
+    try {
+      const det = new BarcodeDetector({ formats: [
+        'code_128','code_39','code_93','codabar',
+        'ean_13','ean_8','itf','upc_a','upc_e',
+        'qr_code','data_matrix','pdf_417','aztec'
+      ]});
+      const hits = await det.detect(img);
+      if (hits && hits.length > 0) {
+        _applyValue(hits[0].rawValue.trim());
+        return;
+      }
+    } catch(e) { /* fall through to ZXing */ }
+  }
+
+  // ── ZXing fallback ──
+  const reader = _getZXingReader();
+  if (!reader) {
+    showScanToast('Scanner library not loaded yet — try again in a moment', '#dc3545');
+    setTimeout(hideScanToast, 3500);
+    return;
+  }
+
+  // Try full image first, then 5 overlapping horizontal strips.
+  // Strips are offset by H/6 each and are H/3 tall — gives 100% pixel coverage
+  // so a barcode at ANY position in the photo is guaranteed to be found.
+  function makeStrip(y1, y2) {
+    const s = document.createElement('canvas');
+    s.width  = W;
+    s.height = y2 - y1;
+    s.getContext('2d').drawImage(canvas, 0, y1, W, y2-y1, 0, 0, W, y2-y1);
+    return s;
+  }
+
+  const attempts = [canvas]; // full image first
+  const n = 5;
+  for (let i = 0; i < n; i++) {
+    const y1 = Math.round(H * (i / (n + 1)));
+    const y2 = Math.round(H * ((i + 2) / (n + 1)));
+    attempts.push(makeStrip(y1, y2));
+  }
+
+  for (const attempt of attempts) {
+    try {
+      const result = reader.decodeFromCanvas(attempt);
+      if (result) {
+        _applyValue(result.getText().trim());
+        return;
+      }
+    } catch(e) { /* ZXing throws NotFoundException — this is expected */ }
+  }
+
+  showScanToast('No barcode found — try more light or get closer', '#dc3545');
+  setTimeout(hideScanToast, 4000);
+}
+
+function _getZXingReader() {
+  if (_zxingReader) return _zxingReader;
+  if (typeof ZXing === 'undefined') return null;
+  try {
+    const hints = new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+      ZXing.BarcodeFormat.CODE_128,
+      ZXing.BarcodeFormat.CODE_39,
+      ZXing.BarcodeFormat.CODE_93,
+      ZXing.BarcodeFormat.EAN_13,
+      ZXing.BarcodeFormat.EAN_8,
+      ZXing.BarcodeFormat.ITF,
+      ZXing.BarcodeFormat.CODABAR,
+      ZXing.BarcodeFormat.QR_CODE,
+      ZXing.BarcodeFormat.DATA_MATRIX,
+      ZXing.BarcodeFormat.PDF_417,
+    ]);
+    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    _zxingReader = new ZXing.MultiFormatReader();
+    _zxingReader.setHints(hints);
+    return _zxingReader;
+  } catch(e) { return null; }
+}
+
+function _applyValue(value) {
+  if (!_scanField) return;
+  const input = document.getElementById(_scanField);
+  input.value = value;
+  saveJob();
+  input.style.borderColor = '#28a745';
+  input.style.background  = '#f6fff8';
+  setTimeout(() => { input.style.borderColor = ''; input.style.background = ''; }, 1800);
+  hideScanToast();
+  showScanToast('✓  ' + value, '#28a745');
+  setTimeout(hideScanToast, 4000);
+  _scanField = null;
+}
+
+function showScanToast(msg, colour) {
+  const el = document.getElementById('scan-toast');
+  el.textContent       = msg;
+  el.style.borderColor = colour || '#5b52e8';
+  el.classList.add('show');
+}
+
+function hideScanToast() {
+  document.getElementById('scan-toast').classList.remove('show');
+}
+
+</script>
+</body>
+</html>

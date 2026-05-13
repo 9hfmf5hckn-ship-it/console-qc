@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barcode Scanner Test</title>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
+<style>
+body{font-family:system-ui;padding:16px;background:#111;color:#fff;font-size:14px}
+h2{margin-bottom:16px;color:#fff}
+.btn{display:block;width:100%;padding:14px;margin-bottom:10px;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-blue{background:#5b52e8;color:#fff}
+.btn-green{background:#28a745;color:#fff}
+.log{background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:12px;margin-top:12px;font-family:monospace;font-size:12px;white-space:pre-wrap;min-height:200px;max-height:60vh;overflow-y:auto}
+.ok{color:#5bf07a}
+.err{color:#ff6b6b}
+.info{color:#87ceeb}
+.warn{color:#ffd700}
+input[type=file]{display:none}
+img#preview{max-width:100%;border-radius:8px;margin:10px 0;display:none}
+</style>
+</head>
+<body>
+<h2>🔍 Barcode Scanner Diagnostics</h2>
+
+<button class="btn btn-blue" onclick="runDiagnostics()">1. Run diagnostics first</button>
+<button class="btn btn-green" onclick="document.getElementById('fi').click()">2. Pick photo to test</button>
+<input type="file" id="fi" accept="image/*" onchange="testImage(this)">
+<img id="preview">
+<div class="log" id="log">Tap "Run diagnostics" to start...</div>
+
+<script>
+const log = document.getElementById('log');
+function L(msg, cls=''){
+  const line = document.createElement('div');
+  line.className = cls;
+  line.textContent = msg;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+function clear(){ log.innerHTML = ''; }
+
+async function runDiagnostics() {
+  clear();
+  L('=== ENVIRONMENT ===', 'info');
+  L('UserAgent: ' + navigator.userAgent.substring(0,80));
+  L('Platform: ' + (navigator.platform || 'unknown'));
+  
+  // iOS version detection
+  const ios = navigator.userAgent.match(/OS (\d+)_(\d+)/);
+  if(ios) L('iOS version: ' + ios[1] + '.' + ios[2], ios[1] >= 16 ? 'ok' : 'warn');
+  
+  L('');
+  L('=== API SUPPORT ===', 'info');
+  
+  // BarcodeDetector
+  if(typeof BarcodeDetector !== 'undefined'){
+    L('✓ BarcodeDetector: native (best)', 'ok');
+    try {
+      const fmts = await BarcodeDetector.getSupportedFormats();
+      L('  Formats: ' + fmts.join(', '));
+    } catch(e){ L('  Could not list formats: '+e.message, 'warn'); }
+  } else {
+    L('✗ BarcodeDetector: not available — will use ZXing', 'warn');
+  }
+  
+  // FileReader
+  L(typeof FileReader !== 'undefined' ? '✓ FileReader: available' : '✗ FileReader: MISSING', 
+    typeof FileReader !== 'undefined' ? 'ok' : 'err');
+  
+  // createImageBitmap
+  L(typeof createImageBitmap !== 'undefined' ? '✓ createImageBitmap: available' : '✗ createImageBitmap: not available (fine, we use Image())',
+    'ok');
+  
+  // Canvas
+  try {
+    const c = document.createElement('canvas');
+    c.width = 10; c.height = 10;
+    c.getContext('2d').fillRect(0,0,10,10);
+    c.getContext('2d').getImageData(0,0,10,10);
+    L('✓ Canvas + getImageData: working', 'ok');
+  } catch(e){ L('✗ Canvas getImageData FAILED: '+e.message, 'err'); }
+  
+  L('');
+  L('=== ZXING LIBRARY ===', 'info');
+  if(typeof ZXing === 'undefined'){
+    L('✗ ZXing: NOT LOADED — CDN blocked or script error', 'err');
+    L('  This is why scanning fails!', 'err');
+  } else {
+    L('✓ ZXing: loaded', 'ok');
+    try {
+      const hints = new Map();
+      hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128]);
+      const r = new ZXing.MultiFormatReader();
+      r.setHints(hints);
+      L('✓ ZXing MultiFormatReader: created OK', 'ok');
+    } catch(e){ L('✗ ZXing init failed: '+e.message, 'err'); }
+  }
+  
+  L('');
+  L('=== DONE — now tap "Pick photo to test" ===', 'info');
+}
+
+function testImage(input) {
+  if(!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  L('');
+  L('=== IMAGE TEST ===', 'info');
+  L('File: ' + file.name + ' (' + Math.round(file.size/1024) + 'KB)');
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    const preview = document.getElementById('preview');
+    preview.style.display = 'block';
+    preview.src = e.target.result;
+    
+    img.onload = async function() {
+      L('Image loaded: ' + img.naturalWidth + 'x' + img.naturalHeight, 'ok');
+      
+      // Draw to canvas at 800px
+      const MAX = 800;
+      const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      const W = Math.round(img.naturalWidth * scale);
+      const H = Math.round(img.naturalHeight * scale);
+      L('Scaled to: ' + W + 'x' + H);
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      
+      try {
+        ctx.drawImage(img, 0, 0, W, H);
+        L('✓ drawImage OK', 'ok');
+      } catch(e) {
+        L('✗ drawImage FAILED: ' + e.message, 'err'); return;
+      }
+      
+      try {
+        ctx.getImageData(0, 0, W, H);
+        L('✓ getImageData OK (canvas not tainted)', 'ok');
+      } catch(e) {
+        L('✗ getImageData FAILED: ' + e.message, 'err');
+        L('  Canvas is TAINTED — this blocks ZXing', 'err'); return;
+      }
+      
+      // Try BarcodeDetector
+      if(typeof BarcodeDetector !== 'undefined') {
+        L('');
+        L('--- Trying BarcodeDetector ---', 'info');
+        try {
+          const det = new BarcodeDetector({formats:[
+            'code_128','code_39','code_93','ean_13','ean_8',
+            'itf','qr_code','data_matrix','pdf_417','codabar'
+          ]});
+          const hits = await det.detect(img);
+          if(hits && hits.length > 0){
+            L('✓ BarcodeDetector FOUND: ' + hits[0].rawValue, 'ok');
+            return;
+          } else {
+            L('✗ BarcodeDetector: nothing detected', 'warn');
+          }
+        } catch(e){ L('✗ BarcodeDetector error: '+e.message, 'err'); }
+      }
+      
+      // Try ZXing on full canvas + strips
+      L('');
+      L('--- Trying ZXing ---', 'info');
+      if(typeof ZXing === 'undefined'){
+        L('✗ ZXing not loaded — CANNOT SCAN', 'err'); return;
+      }
+      
+      let reader2;
+      try {
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+          ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39,
+          ZXing.BarcodeFormat.CODE_93,  ZXing.BarcodeFormat.EAN_13,
+          ZXing.BarcodeFormat.EAN_8,    ZXing.BarcodeFormat.ITF,
+          ZXing.BarcodeFormat.CODABAR,  ZXing.BarcodeFormat.QR_CODE,
+          ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.PDF_417,
+        ]);
+        reader2 = new ZXing.MultiFormatReader();
+        reader2.setHints(hints);
+        L('✓ ZXing reader created', 'ok');
+      } catch(e){ L('✗ ZXing reader failed: '+e.message,'err'); return; }
+      
+      // Full canvas
+      try {
+        const result = reader2.decodeFromCanvas(canvas);
+        L('✓ ZXing FULL: ' + result.getText(), 'ok'); return;
+      } catch(e){ L('ZXing full: not found (' + e.constructor.name + ')', 'warn'); }
+      
+      // 5 overlapping strips
+      const n = 5;
+      for(let i = 0; i < n; i++){
+        const y1 = Math.round(H * (i / (n+1)));
+        const y2 = Math.round(H * ((i+2) / (n+1)));
+        const s = document.createElement('canvas');
+        s.width = W; s.height = y2-y1;
+        s.getContext('2d').drawImage(canvas, 0, y1, W, y2-y1, 0, 0, W, y2-y1);
+        try {
+          const result = reader2.decodeFromCanvas(s);
+          L('✓ ZXing STRIP '+i+' (y='+y1+'-'+y2+'): ' + result.getText(), 'ok'); return;
+        } catch(e){ L('Strip '+i+' (y='+y1+'-'+y2+'): not found', 'warn'); }
+      }
+      
+      L('');
+      L('✗ ALL methods failed — barcode not detected', 'err');
+      L('Check the results above to see where it broke', 'warn');
+    };
+    img.onerror = () => L('✗ Image failed to load from FileReader', 'err');
+    img.src = e.target.result;
+  };
+  reader.onerror = () => L('✗ FileReader failed', 'err');
+  reader.readAsDataURL(file);
+}
+</script>
+</body>
+</html>
